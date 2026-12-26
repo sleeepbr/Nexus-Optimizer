@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nobara Optimizer
+Comment=Manutenção, diagnóstico e perfis de energia
+Exec=nobara-optimizer.sh
+Icon=preferences-system-performance
+Categories=System;
+Terminal=false
+StartupNotify=false

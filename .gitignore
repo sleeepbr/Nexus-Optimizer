@@ -1,0 +1,34 @@
+.test-env/
+.tests.*/
+*.log
+*~
+
+# Local state and diagnostic output
+/.local/state/nobara-optimizer/
+/previous-profile
+/desktop-path
+/tmp/probe.????????
+*.log.*
+*.journal
+*.journal~
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.aws/
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+credentials.json
+secrets.json
+
+# Editor and workspace files
+.vscode/
+.idea/
+*.swp
+.codex/
+.agents/

@@ -1,27 +1,52 @@
+<div align="center">
+
 # Nobara Optimizer
 
-![Version v1.0.0](https://img.shields.io/badge/version-v1.0.0-blue)
-![Nobara Linux with KDE Plasma](https://img.shields.io/badge/Nobara_Linux-KDE_Plasma-165DAD)
-![Bash](https://img.shields.io/badge/language-Bash-428813)
+**System maintenance and gaming diagnostics for Nobara Linux.**
 
-**sleepbr** · **v1.0.0** · [English](#english) · [Português brasileiro](#português-brasileiro)
+Uma ferramenta gráfica para manutenção, diagnóstico e gerenciamento de perfis de energia no Nobara.
+
+[![Release](https://img.shields.io/github/v/release/sleeepbr/nobara-optimizer?style=flat-square&label=release&color=2563eb)](https://github.com/sleeepbr/nobara-optimizer/releases/latest)
+![Platform](https://img.shields.io/badge/platform-Linux-1793D1?style=flat-square&logo=linux&logoColor=white)
+![Desktop](https://img.shields.io/badge/desktop-KDE_Plasma-1D99F3?style=flat-square&logo=kde&logoColor=white)
+![Language](https://img.shields.io/badge/language-Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white)
+![Interface](https://img.shields.io/badge/interface-PT--BR-green?style=flat-square)
+[![GitHub stars](https://img.shields.io/github/stars/sleeepbr/nobara-optimizer?style=flat-square)](https://github.com/sleeepbr/nobara-optimizer/stargazers)
+
+[Download latest release](https://github.com/sleeepbr/nobara-optimizer/releases/latest) · [English](#english) · [Português brasileiro](#português-brasileiro) · [Report a bug](https://github.com/sleeepbr/nobara-optimizer/issues)
+
+</div>
+
+> [!NOTE]
+> Independent project by **[sleepbr](https://github.com/sleeepbr)**. Designed for Nobara Linux with KDE Plasma; not affiliated with the Nobara Project. The application interface is currently in Brazilian Portuguese.
+>
+> Projeto independente, sem vínculo oficial com o Nobara Project. A interface do aplicativo está atualmente em português brasileiro.
 
 ## English
 
-Nobara Optimizer is a desktop maintenance and diagnostics tool developed specifically for **Nobara Linux with KDE Plasma**. It brings selective cleanup, hardware and resource reports, and reversible power profile changes into a Bash and KDialog interface. The interface is in Brazilian Portuguese.
+Nobara Optimizer brings routine Linux maintenance, hardware diagnostics and gaming environment checks together in one lightweight Bash + KDialog application. It is intended to reduce repetitive terminal work after installation.
 
-This is an independent project by **sleepbr**, with no official affiliation with the Nobara Project.
+### Features
 
-### Requirements
+| Feature | What it offers |
+| --- | --- |
+| System maintenance | Selective DNF cache and archived journal cleanup; optional unused user Flatpak runtime removal |
+| Gaming diagnostics | GPU, driver, Mesa, Vulkan, GameMode and power profile checks |
+| Power profiles | Request performance mode and restore the saved previous profile when supported |
+| Hardware and storage | CPU, RAM, temperatures, services, TRIM status and optional read-only LVM/SMART reports |
+| Activity history | Local reports with command output, errors, duration and free-space changes |
+| Desktop integration | KDE dialogs and a per-user application launcher |
 
-- Use a regular account in a Plasma session with D-Bus, KDialog with progress dialogs, one of `qdbus-qt6`, `qdbus6` or `qdbus`, and `flock`.
-- Use Bash 4+ and standard GNU/Linux tools including coreutils, awk, grep, sed, findutils, util-linux, procps-ng and systemd. Uninstallation uses `cmp` from diffutils. The optional desktop shortcut uses `xdg-user-dir` or falls back to `$HOME/Desktop`.
-- Administrative actions require `pkexec` and a Polkit authentication agent. The scripts look for `dnf`, `journalctl`, `pvs`, `lvs` and `smartctl` specifically under `/usr/bin/`.
-- Other feature dependencies include `flatpak`, `lspci`, `sensors`, `rpm`, `gamemoded`, `vulkaninfo` and `powerprofilesctl` with a compatible power service. Missing tools can cause skipped actions or errors. The installer does not install dependencies.
+### Quick start
 
-### Install and launch
+Download and extract the [v1.0.0 release](https://github.com/sleeepbr/nobara-optimizer/releases/tag/v1.0.0), or clone the repository with Git:
 
-Extract the release or clone the repository. From its root directory, review the scripts and run as your own user.
+```bash
+git clone https://github.com/sleeepbr/nobara-optimizer.git
+cd nobara-optimizer
+```
+
+Review the [requirements](#requirements) and scripts before running them. Then, as a regular user:
 
 ```bash
 bash nobara-optimizer.sh --dry-run
@@ -32,6 +57,16 @@ The first command lists actions only. The installer creates `~/.local/share/noba
 
 Open **Nobara Optimizer** from the applications menu. Check the executable path before trusting a desktop shortcut. To run directly from the source directory, use `bash nobara-optimizer.sh`.
 
+> [!WARNING]
+> Cleanup operations permanently remove selected data. Performance mode can increase heat and power usage. No FPS improvement is guaranteed. Never run the entire application as root.
+
+### Requirements
+
+- Use a regular account in a Plasma session with D-Bus, KDialog with progress dialogs, one of `qdbus-qt6`, `qdbus6` or `qdbus`, and `flock`.
+- Use Bash 4+ and standard GNU/Linux tools including coreutils, awk, grep, sed, findutils, util-linux, procps-ng and systemd. Uninstallation uses `cmp` from diffutils. The optional desktop shortcut uses `xdg-user-dir` or falls back to `$HOME/Desktop`.
+- Administrative actions require `pkexec` and a Polkit authentication agent. The scripts look for `dnf`, `journalctl`, `pvs`, `lvs` and `smartctl` specifically under `/usr/bin/`.
+- Other feature dependencies include `flatpak`, `lspci`, `sensors`, `rpm`, `gamemoded`, `vulkaninfo` and `powerprofilesctl` with a compatible power service. Missing tools can cause skipped actions or errors. The installer does not install dependencies.
+
 ### Using the menus
 
 | Menu | What happens |
@@ -41,14 +76,6 @@ Open **Nobara Optimizer** from the applications menu. Check the executable path 
 | Gaming Mode | Checks GPU and driver, Mesa RPMs, Vulkan, GameMode and power profiles. **Ativar desempenho** saves `balanced` or `power-saver` and requests `performance` if available. **Restaurar perfil anterior** restores the saved profile. |
 | Diagnóstico completo | Reports kernel, CPU, RAM, temperatures, failed units, processes, services, mounts, TRIM and gaming checks. Choose **Não** for basic diagnostics or **Sim** to include read-only LVM and SMART queries. |
 | Histórico de otimizações | Opens local reports, newest first, with command output, errors, duration and free space changes. |
-
-### Safety and limitations
-
-- Never run as root. Review each Polkit request, including separate disk queries. Even the preset permanently deletes data. The active journal is excluded. Packages and runtimes may require downloading again. There is no general personal file or system temporary directory cleanup.
-- Performance mode may persist and increase heat and power use. Restore the profile before uninstalling. A failed switch can leave `previous-profile` in place. GameMode is queried only. There is no automatic tuning, overclocking or FPS guarantee.
-- Reports under `~/.local/state/nobara-optimizer/` may include paths, process names and hardware identifiers. They stay local without automatic expiration. Redact before sharing.
-- Space figures measure net change on `/` only, including concurrent writes. CPU is a lifetime average. RSS can count shared memory multiple times. Alerts at 80% of one core or 10% of RAM are estimates.
-- TRIM checks inspect discard support and systemd scheduling only. A timer cannot confirm coverage of every LVM segment. SMART checks target `sdX` and `nvmeXnY` disks and may wake them. USB bridges, RAID and vendor formats can obscure results. Missing data does not establish drive health.
 
 ### Distribution compatibility
 
@@ -64,6 +91,16 @@ These are code-based estimates for v1.0.0. No distribution has been verified end
 | Arch Linux | Unsupported | Plasma may run the interface, but there is no pacman integration or equivalent package query. |
 | Ubuntu | Unsupported | No APT/dpkg integration. KDE tools are also required. |
 | Linux Mint | Unsupported | APT/dpkg and Cinnamon do not provide the expected RPM package checks and Plasma toolset by default. |
+| Windows 10/11 (including WSL as a Windows optimizer) | Unsupported | Requires Linux desktop and package-management tools; it does not optimize the Windows host. |
+| macOS | Unsupported | Does not provide the expected Linux system and packaging tools. |
+
+### Safety and limitations
+
+- Never run as root. Review each Polkit request, including separate disk queries. Even the preset permanently deletes data. The active journal is excluded. Packages and runtimes may require downloading again. There is no general personal file or system temporary directory cleanup.
+- Performance mode may persist and increase heat and power use. Restore the profile before uninstalling. A failed switch can leave `previous-profile` in place. GameMode is queried only. There is no automatic tuning, overclocking or FPS guarantee.
+- Reports under `~/.local/state/nobara-optimizer/` may include paths, process names and hardware identifiers. They stay local without automatic expiration. Redact before sharing.
+- Space figures measure net change on `/` only, including concurrent writes. CPU is a lifetime average. RSS can count shared memory multiple times. Alerts at 80% of one core or 10% of RAM are estimates.
+- TRIM checks inspect discard support and systemd scheduling only. A timer cannot confirm coverage of every LVM segment. SMART checks target `sdX` and `nvmeXnY` disks and may wake them. USB bridges, RAID and vendor formats can obscure results. Missing data does not establish drive health.
 
 ### Uninstall
 
@@ -75,20 +112,29 @@ bash "$HOME/.local/share/nobara-optimizer/uninstall.sh"
 
 ## Português brasileiro
 
-O Nobara Optimizer é um aplicativo de manutenção e diagnóstico desenvolvido especificamente para **Nobara Linux com KDE Plasma**. Reúne limpeza seletiva, relatórios de hardware e consumo de recursos e troca reversível de perfis de energia em uma interface em português brasileiro feita com Bash e KDialog.
+O Nobara Optimizer reúne manutenção do Linux, diagnóstico de hardware e verificações do ambiente de jogos em um aplicativo leve feito com Bash e KDialog. A proposta é reduzir o uso repetitivo do terminal após a instalação.
 
-Projeto independente de **sleepbr**, sem afiliação oficial com o Nobara Project.
+### Funcionalidades
 
-### Requisitos
+| Recurso | O que oferece |
+| --- | --- |
+| Manutenção | Limpeza seletiva de cache DNF e journal arquivado; remoção opcional de runtimes Flatpak do usuário sem uso |
+| Diagnóstico gamer | Consultas de GPU, driver, Mesa, Vulkan, GameMode e perfis de energia |
+| Perfis de energia | Solicitação do modo desempenho e restauração do perfil anterior salvo, quando suportado |
+| Hardware e armazenamento | CPU, RAM, temperaturas, serviços, status do TRIM e relatórios opcionais LVM/SMART somente leitura |
+| Histórico | Relatórios locais com saídas de comandos, erros, duração e variação de espaço livre |
+| Integração desktop | Diálogos KDE e lançador instalado por usuário |
 
-- Conta comum em uma sessão Plasma com D-Bus, KDialog com diálogos de progresso, uma das ferramentas `qdbus-qt6`, `qdbus6` ou `qdbus` e `flock`.
-- Bash 4+ e utilitários GNU/Linux, incluindo coreutils, awk, grep, sed, findutils, util-linux, procps-ng e systemd. A desinstalação usa `cmp` do diffutils. O atalho opcional usa `xdg-user-dir` ou, na ausência dele, `$HOME/Desktop`.
-- As operações administrativas exigem `pkexec` e um agente de autenticação Polkit. Os scripts procuram `dnf`, `journalctl`, `pvs`, `lvs` e `smartctl` especificamente em `/usr/bin/`.
-- Conforme a função, são necessários `flatpak`, `lspci`, `sensors`, `rpm`, `gamemoded`, `vulkaninfo` e `powerprofilesctl` com serviço de energia compatível. Ferramentas ausentes podem gerar operações ignoradas ou erros. O instalador não instala dependências.
+### Instalação rápida
 
-### Instalação e abertura
+Baixe e extraia a [versão v1.0.0](https://github.com/sleeepbr/nobara-optimizer/releases/tag/v1.0.0), ou clone o repositório com o Git:
 
-Extraia o arquivo da versão ou clone o repositório. Na pasta raiz do projeto, revise os scripts e execute como usuário comum.
+```bash
+git clone https://github.com/sleeepbr/nobara-optimizer.git
+cd nobara-optimizer
+```
+
+Revise os [requisitos](#requisitos) e os scripts antes de executá-los. Depois, como usuário comum:
 
 ```bash
 bash nobara-optimizer.sh --dry-run
@@ -99,6 +145,16 @@ O primeiro comando apenas lista as ações. O instalador cria `~/.local/share/no
 
 Abra **Nobara Optimizer** pelo menu de aplicativos. Confira o caminho do executável antes de confiar em um atalho. Para abrir diretamente na pasta do projeto, use `bash nobara-optimizer.sh`.
 
+> [!WARNING]
+> As limpezas excluem dados selecionados permanentemente. O modo desempenho pode aumentar a temperatura e o consumo de energia. Não há garantia de ganho de FPS. Nunca execute todo o aplicativo como root.
+
+### Requisitos
+
+- Conta comum em uma sessão Plasma com D-Bus, KDialog com diálogos de progresso, uma das ferramentas `qdbus-qt6`, `qdbus6` ou `qdbus` e `flock`.
+- Bash 4+ e utilitários GNU/Linux, incluindo coreutils, awk, grep, sed, findutils, util-linux, procps-ng e systemd. A desinstalação usa `cmp` do diffutils. O atalho opcional usa `xdg-user-dir` ou, na ausência dele, `$HOME/Desktop`.
+- As operações administrativas exigem `pkexec` e um agente de autenticação Polkit. Os scripts procuram `dnf`, `journalctl`, `pvs`, `lvs` e `smartctl` especificamente em `/usr/bin/`.
+- Conforme a função, são necessários `flatpak`, `lspci`, `sensors`, `rpm`, `gamemoded`, `vulkaninfo` e `powerprofilesctl` com serviço de energia compatível. Ferramentas ausentes podem gerar operações ignoradas ou erros. O instalador não instala dependências.
+
 ### Utilização
 
 | Menu | Comportamento |
@@ -108,14 +164,6 @@ Abra **Nobara Optimizer** pelo menu de aplicativos. Confira o caminho do execut�
 | Gaming Mode | Consulta GPU, driver, pacotes RPM do Mesa, Vulkan, GameMode e perfis. **Ativar desempenho** salva `balanced` ou `power-saver` e solicita `performance` se disponível. **Restaurar perfil anterior** recupera o perfil salvo. |
 | Diagnóstico completo | Consulta kernel, CPU, RAM, temperaturas, unidades com falhas, processos, serviços, montagens, TRIM e recursos para jogos. Escolha **Não** para o diagnóstico básico ou **Sim** para incluir consultas de leitura de LVM e SMART. |
 | Histórico de otimizações | Abre relatórios locais dos mais recentes aos antigos, com saídas dos comandos, erros, duração e variação de espaço livre. |
-
-### Segurança e limitações
-
-- Nunca execute como root. Confira cada pedido do Polkit, inclusive por disco. Até a otimização segura exclui dados permanentemente. O journal ativo é preservado. Pode ser necessário baixar pacotes e runtimes novamente. Não há limpeza geral de arquivos pessoais ou temporários do sistema.
-- O perfil de desempenho pode persistir e elevar o consumo e a temperatura. Restaure o perfil antes de desinstalar. Se a troca falhar, o registro `previous-profile` pode permanecer. O aplicativo apenas consulta o GameMode. Não faz ajustes automáticos nem overclock e não garante ganhos de FPS.
-- Os relatórios em `~/.local/state/nobara-optimizer/` podem conter caminhos, nomes de processos e identificadores de hardware. Ficam armazenados localmente sem expiração automática. Remova informações sensíveis antes de compartilhar.
-- A medição de espaço mostra a variação líquida apenas em `/` e inclui gravações simultâneas. A CPU reflete a média desde o início do processo. O RSS pode contar memória compartilhada várias vezes. Os alertas de 80% de um núcleo ou 10% da RAM são indicativos.
-- A consulta de TRIM verifica suporte a descarte e agendamento do systemd. Não executa TRIM. O timer não confirma cobertura de todos os segmentos LVM. A leitura SMART abrange discos `sdX` e `nvmeXnY` e pode acordá-los. Adaptadores USB, RAID e formatos de fabricante podem limitar os resultados. Dados ausentes não confirmam a saúde do disco.
 
 ### Compatibilidade por distribuição
 
@@ -131,6 +179,16 @@ Estimativas baseadas no código da v1.0.0. Nenhuma distribuição foi validada d
 | Arch Linux | Não suportada | O Plasma pode abrir a interface, mas falta integração com pacman e consulta equivalente de pacotes. |
 | Ubuntu | Não suportada | Falta integração com APT/dpkg. A interface também exige ferramentas KDE. |
 | Linux Mint | Não suportada | APT/dpkg e Cinnamon não oferecem por padrão as consultas RPM e ferramentas Plasma esperadas. |
+| Windows 10/11 (inclusive WSL como otimizador do Windows) | Não suportado | Depende de ferramentas de desktop e gerenciamento de pacotes Linux; não otimiza o Windows hospedeiro. |
+| macOS | Não suportado | Não fornece as ferramentas de sistema e pacotes Linux esperadas. |
+
+### Segurança e limitações
+
+- Nunca execute como root. Confira cada pedido do Polkit, inclusive por disco. Até a otimização segura exclui dados permanentemente. O journal ativo é preservado. Pode ser necessário baixar pacotes e runtimes novamente. Não há limpeza geral de arquivos pessoais ou temporários do sistema.
+- O perfil de desempenho pode persistir e elevar o consumo e a temperatura. Restaure o perfil antes de desinstalar. Se a troca falhar, o registro `previous-profile` pode permanecer. O aplicativo apenas consulta o GameMode. Não faz ajustes automáticos nem overclock e não garante ganhos de FPS.
+- Os relatórios em `~/.local/state/nobara-optimizer/` podem conter caminhos, nomes de processos e identificadores de hardware. Ficam armazenados localmente sem expiração automática. Remova informações sensíveis antes de compartilhar.
+- A medição de espaço mostra a variação líquida apenas em `/` e inclui gravações simultâneas. A CPU reflete a média desde o início do processo. O RSS pode contar memória compartilhada várias vezes. Os alertas de 80% de um núcleo ou 10% da RAM são indicativos.
+- A consulta de TRIM verifica suporte a descarte e agendamento do systemd. Não executa TRIM. O timer não confirma cobertura de todos os segmentos LVM. A leitura SMART abrange discos `sdX` e `nvmeXnY` e pode acordá-los. Adaptadores USB, RAID e formatos de fabricante podem limitar os resultados. Dados ausentes não confirmam a saúde do disco.
 
 ### Desinstalação
 
@@ -164,3 +222,34 @@ bash tests/run.sh
 Run from a checkout with executable scripts. The suite uses a temporary home directory, checks Bash syntax and launchers, and simulates cleanup, privileged commands, power changes and dialogs. It requires `desktop-file-validate` and executable paths for DNF, journalctl and smartctl. It does not validate real Polkit prompts or Plasma rendering.
 
 Execute em uma cópia com scripts executáveis. A suíte usa uma pasta pessoal temporária, valida a sintaxe Bash e os lançadores e simula limpeza, comandos privilegiados, mudanças de perfil e diálogos. Exige `desktop-file-validate` e os caminhos executáveis de DNF, journalctl e smartctl. Não valida solicitações reais do Polkit nem a interface no Plasma.
+
+## Feedback & contributions / Feedback e contribuições
+
+Testing, bug reports, documentation improvements and suggestions are welcome.
+
+- [Open an issue](https://github.com/sleeepbr/nobara-optimizer/issues/new) to report a bug or suggest an improvement.
+- Include your distribution, desktop session, application version, steps to reproduce and relevant error messages. Redact sensitive information from logs.
+- Suggestions for documentation and code improvements can also be discussed in [pull requests](https://github.com/sleeepbr/nobara-optimizer/pulls).
+
+Testes, relatos de bugs e sugestões são bem-vindos. Ao abrir uma issue, informe sua distribuição, sessão gráfica, versão do aplicativo, passos para reproduzir e erros relevantes. Remova informações sensíveis dos relatórios.
+
+## Proposed roadmap / Ideias para o futuro
+
+These are suggested directions, not committed release dates or features already implemented. / São sugestões, não datas de lançamento nem recursos já implementados.
+
+- [ ] Improve documentation with interface screenshots / Melhorar a documentação com capturas de tela.
+- [ ] Add an English interface / Adicionar interface em inglês.
+- [ ] Expand real-world testing on Nobara and Fedora KDE / Ampliar testes reais no Nobara e Fedora KDE.
+- [ ] Improve diagnostics and reports based on user feedback / Aprimorar diagnósticos e relatórios conforme o feedback.
+
+---
+
+<div align="center">
+
+Developed by **[sleepbr](https://github.com/sleeepbr)**
+
+If you find this project useful, consider leaving a star on GitHub. ⭐
+
+Se o projeto for útil, considere deixar uma estrela no GitHub. ⭐
+
+</div>

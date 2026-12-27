@@ -1,3 +1,70 @@
+# Nexus Optimizer 2.0.0
+
+Desktop local de manutenção e monitoramento por **sleepbr**. Em desenvolvimento na branch `feature/windows-support`. Os alvos são Windows 10/11 e Nobara Linux. A edição Bash/KDialog original continua disponível de forma independente e está documentada abaixo.
+
+## Executar o desktop
+
+Use Node 24 ou superior, npm e Rust estável. No Windows, instale o WebView2 Runtime e o workload C++ do Visual Studio com Windows SDK. No Nobara, confira as bibliotecas de desenvolvimento antes de compilar. Execute o aplicativo como usuário comum.
+
+```sh
+# Dependências de compilação no Nobara, se ausentes
+sudo dnf install webkit2gtk4.1-devel openssl-devel librsvg2-devel libappindicator-gtk3-devel gcc-c++ rpm-build patchelf
+# Ferramentas para os testes originais e diagnósticos opcionais no Nobara
+sudo dnf install desktop-file-utils util-linux smartmontools pciutils
+```
+
+Na raiz do repositório, execute os comandos abaixo. No PowerShell, use `npm.cmd` se a execução de `npm.ps1` estiver bloqueada.
+
+```sh
+npm ci
+npm run tauri dev
+```
+
+`npm run dev` inicia apenas o Vite. O monitoramento nativo e as operações requerem o Tauri. A interface inicia em português e em simulação a cada abertura. Em Preferências, altere idioma, tema, notificações e intervalo. O gráfico aguarda amostras reais. A GPU atualiza no mínimo a cada 20 segundos. O percentual de uso de GPU no Windows corresponde ao motor mais ocupado entre os adaptadores e a VRAM mostra o uso dedicado agregado. Nome e driver identificam o primeiro adaptador. No Linux os dados gráficos dependem de DRM, sysfs e lspci.
+
+## Escopo do desktop
+
+| Área | Windows | Nobara |
+| --- | --- | --- |
+| Monitoramento | CPU, RAM, volumes, sensores expostos e processos por memória | Mesmo conjunto conforme o hardware |
+| Limpeza | Arquivos .tmp de LocalAppData/Temp e .bin de D3DSCache | probe.???????? do Nobara Optimizer e PNG em ~/.cache/thumbnails/normal |
+| Jogos | Planos do powercfg e Modo de Jogo do usuário | Perfis disponíveis pelo powerprofilesctl |
+| Windows | Transparência, restrição de apps UWP em segundo plano e serviços automáticos parados | Oculto |
+| Debloat | Appx do usuário, remoção permitida apenas para Solitaire, BingWeather, ZuneMusic e ZuneVideo da Microsoft | Oculto |
+| Inicialização | Run de HKCU com estado StartupApproved reconhecido | Oculto |
+| Backup | Valores de registro alterados, plano e acesso ao painel Proteção do Sistema | Perfil anterior |
+
+A limpeza aceita arquivos regulares com mais de sete dias diretamente nas pastas previstas. Revise a seleção, pois arquivos antigos ainda podem estar em uso. O relatório soma bytes lógicos removidos. O espaço físico recuperado pode ser diferente. Há um limite de 200 itens por lote. Remoções de arquivos e aplicativos são permanentes para o Nexus. Não há promessa de aumento de FPS.
+
+## Segurança e recuperação
+
+1. Selecione os itens, use **Revisar** e confira valores e reversibilidade. A simulação consulta o inventário e grava o histórico local.
+2. Para uma alteração real, alterne o botão de simulação, revise e confirme. O Rust revalida o inventário e salva a intenção antes da primeira gravação. A interface não fornece código de shell. Uma falha interrompe o lote e as alterações anteriores podem permanecer.
+3. Em **Backups**, escolha uma operação bem-sucedida reversível. O estado atual precisa coincidir com o resultado salvo. A restauração de um valor antes ausente remove o valor e pode manter a chave vazia. Pontos de restauração são criados manualmente no painel do Windows, se a proteção estiver ativa. Abrir o painel pode pedir elevação.
+4. **Atividade** mostra o caminho de `activity.json` no diretório local da aplicação e exporta JSON para Downloads. O histórico contém nomes e caminhos privados. O SHA-256 detecta corrupção acidental. Quem pode alterar o arquivo também pode recalcular a soma. Preserve uma cópia antes de investigar falhas. Um registro pending após interrupção exige conferir o sistema manualmente. A simulação, o erro ou a interrupção não comprovam o estado final. Consultas de monitoramento e preferências locais não entram no histórico.
+
+## Desenvolvimento e distribuição
+
+`src/main.tsx` controla navegação, seleção e confirmação. `src/Telemetry.tsx` renderiza os gráficos e `src/model.ts` reúne tipos e transformações. Em `src-tauri/src`, `monitor.rs` consulta sysinfo, `platform.rs` escolhe os adaptadores embarcados `windows.ps1` e `nobara.sh`, `clean.rs` restringe os arquivos e `engine.rs` coordena validação, histórico e recuperação.
+
+```sh
+npm test
+npm run build
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+# Apenas em ambiente Linux compatível
+bash tests/run.sh
+# Windows
+npm run tauri build -- --bundles nsis,msi
+# Linux
+npm run tauri build -- --bundles appimage,rpm
+```
+
+Saída em `src-tauri/target/release/bundle/`. Para depuração, acrescente `--debug` e procure em `target/debug/bundle/` dentro de `src-tauri`. O workflow manual `desktop.yml` armazena artefatos no Actions. Não há publicação automática nem assinatura configurada. Antes de distribuir, validar operações em máquinas descartáveis, testar instalação e reversão em cada plataforma, assinar os pacotes e definir uma licença. Nenhum arquivo de licença foi encontrado no projeto original.
+
+---
+
+## Edição original para KDE
+
 <div align="center">
 
 # Nobara Optimizer
